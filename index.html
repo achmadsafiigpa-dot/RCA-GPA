@@ -145,7 +145,7 @@ k: 0 Manusia, 1 Mesin, 2 Metode, 3 Material, 4 Pengukuran, 5 Lingkungan. Beri 2 
   arr(r.why).forEach(w=>{const p=str(w.p);if(fresh(S.w,'p',p))S.w.push({p,y:arr(w.y).map(str)})});
   arr(r.aksi).forEach(a=>{const t=str(a.t);if(fresh(S.a,'t',t))S.a.push({c:str(a.c),t,p:str(a.p),d:'',s:'Belum'})});
   save();say('Selesai. Cek tab Fishbone, 5 Why, dan Tindakan. Ini dugaan, verifikasi di lapangan.')
- }catch(e){say('AI gagal: '+explain(e))}
+ }catch(e){console.error(e);const m=String((e&&e.message)||e).replace(/^\s*(FirebaseError|AI)?:?\s*/,'');say('AI gagal: '+m.slice(0,220))}
  finally{busy=false;render()}}
 function example(){if(S.c.length||S.d.what)return say('Klik RCA baru dulu untuk mengisi contoh.');
  S={d:{what:'Pompa hidrolik sering overheat',where:'Unit produksi 2'},c:[[0,'Jadwal cek oli terlewat',3],[1,'Cooler oli tersumbat',8],[2,'Tidak ada SOP pembersihan',5],[3,'Oli tidak sesuai spek',2],[4,'Sensor suhu tidak akurat',1],[5,'Area kerja berdebu',4]].map(([k,t,n])=>({k,t,n})),
