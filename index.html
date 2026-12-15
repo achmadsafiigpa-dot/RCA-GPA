@@ -27,7 +27,7 @@ label{display:block;font-weight:600;margin-top:8px}p,.m{color:var(--mut)}
 @media print{nav,button{display:none}}
 </style></head><body><main>
 <h1>Bedah Akar Masalah</h1><div class="m">Dari gejala sampai tindakan perbaikan.</div>
-<div class="r"><button class="p" onclick="store()">Simpan rekaman</button><button id="rs" onclick="reset()">RCA baru</button><button id="login" hidden>Masuk dengan Google</button><span id="msg" class="m" role="status"></span></div>
+<div class="r" style="flex-wrap:wrap"><button class="p" onclick="store()">Simpan rekaman</button><button id="rs" onclick="reset()">RCA baru</button><span id="lg" hidden style="display:inline-flex;gap:6px;flex-wrap:wrap"><input id="em" type="email" placeholder="Email" aria-label="Email" autocomplete="username" style="width:180px"><input id="pw" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" style="width:150px"><button id="login">Masuk</button></span><span id="msg" class="m" role="status"></span></div>
 <nav id="nav"></nav><div id="app"></div>
 <button onclick="example()">Isi contoh</button>
 </main>
@@ -142,10 +142,12 @@ window.backend = (async () => {
     ai = { json: async p => JSON.parse((await model.generateContent(p)).response.text()) };
   }
   const auth = U.getAuth(app), fs = F.getFirestore(app);
-  const btn = document.getElementById("login");
-  btn.hidden = false;
-  btn.onclick = () => auth.currentUser ? U.signOut(auth) : U.signInWithPopup(auth, new U.GoogleAuthProvider()).catch(() => say("Gagal masuk."));
-  U.onAuthStateChanged(auth, u => btn.textContent = u ? "Keluar (" + u.email + ")" : "Masuk dengan Google");
+  const lg = document.getElementById("lg"), btn = document.getElementById("login"), em = document.getElementById("em"), pw = document.getElementById("pw");
+  lg.hidden = false;
+  const go = () => auth.currentUser ? U.signOut(auth) : U.signInWithEmailAndPassword(auth, em.value.trim(), pw.value).catch(() => say("Email atau password salah."));
+  btn.onclick = go;
+  pw.onkeydown = e => { if (e.key === "Enter") go(); };
+  U.onAuthStateChanged(auth, u => { em.hidden = pw.hidden = !!u; btn.textContent = u ? "Keluar (" + u.email + ")" : "Masuk"; if (u) { pw.value = ""; say(""); } });
   const db = {
     doc: path => ({ set: v => F.setDoc(F.doc(fs, path), v), delete: () => F.deleteDoc(F.doc(fs, path)) }),
     collection: name => ({ onSnapshot: (ok, fail) => {
